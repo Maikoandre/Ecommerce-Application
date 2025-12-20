@@ -10,10 +10,9 @@ import com.app.ecom.repository.UserRepository;
 import jakarta.transaction.Transactional;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
-
 import java.math.BigDecimal;
+import java.util.List;
 import java.util.Optional;
-
 
 @Transactional
 @RequiredArgsConstructor
@@ -23,7 +22,7 @@ public class CartService {
     private final ProductRepository productRepository;
     private final UserRepository userRepository;
 
-    public boolean addtoCart(String userId, CartItemRequest request) {
+    public boolean addToCart(String userId, CartItemRequest request) {
         Optional<Product> productOptional = productRepository.findById(request.getProductId());
         if(productOptional.isEmpty()){
             return false;
@@ -63,5 +62,11 @@ public class CartService {
             return true;
         }
         return false;
+    }
+
+    public List<CartItem> getCart(String userId) {
+        return userRepository.findById(Integer.valueOf(userId))
+                .map(cartItemRepository::findByUser)
+                .orElseGet(List::of);
     }
 }
