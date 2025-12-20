@@ -7,12 +7,15 @@ import com.app.ecom.model.User;
 import com.app.ecom.repository.CartItemRepository;
 import com.app.ecom.repository.ProductRepository;
 import com.app.ecom.repository.UserRepository;
+import jakarta.transaction.Transactional;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 
 import java.math.BigDecimal;
 import java.util.Optional;
 
+
+@Transactional
 @RequiredArgsConstructor
 @Service
 public class CartService {
@@ -45,9 +48,20 @@ public class CartService {
             CartItem cartItem = new CartItem();
             cartItem.setUser(user);
             cartItem.setProduct(product);
+            cartItem.setQuantity(request.getQuantity());
             cartItem.setPrice(product.getPrice().multiply(BigDecimal.valueOf(request.getQuantity())));
             cartItemRepository.save(cartItem);
         }
         return true;
+    }
+
+    public boolean deleteFromCart(String userId, Integer productId) {
+        Optional<Product> productOptional = productRepository.findById(productId);
+        Optional<User> userOptional = userRepository.findById(Integer.valueOf(userId));
+        if(productOptional.isPresent() && userOptional.isPresent()){
+            cartItemRepository.deleteByUserAndProduct(userOptional.get(), productOptional.get());
+            return true;
+        }
+        return false;
     }
 }

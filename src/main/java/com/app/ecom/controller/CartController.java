@@ -9,7 +9,7 @@ import org.springframework.web.bind.annotation.*;
 
 @RestController
 @RequiredArgsConstructor
-@RequestMapping("/api/cart/")
+@RequestMapping("/api/cart")
 public class CartController {
     private final CartService cartService;
 
@@ -22,5 +22,13 @@ public class CartController {
             return ResponseEntity.badRequest().body("Product Out of Stock or User Not Found or Product Not Found");
         }
         return ResponseEntity.status(HttpStatus.CREATED).build();
+    }
+
+    @DeleteMapping("/items/{productId}")
+    public ResponseEntity<String> deleteFromCart(
+            @RequestHeader("X-User-ID") String userId, @PathVariable Integer productId)
+    {
+        boolean deleted = cartService.deleteFromCart(userId, productId);
+        return deleted ? ResponseEntity.noContent().build() : ResponseEntity.notFound().build();
     }
 }
